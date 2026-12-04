@@ -1,130 +1,198 @@
-import random, math, sys, os
-random.seed(11)
+#!/usr/bin/env python3
+"""Zeichnet alle Bildebenen als SVG.
+
+Gestaltung: tiefdunkler Grund, goldene Geometrie und Licht. Es kommt
+bewusst keine Figur vor - keine Propheten, keine Engel, kein Iblis.
+Stattdessen Muster, Licht, Erde und Sterne. Die Regel ist damit durch
+die Pipeline erzwungen und nicht nur eine Absicht.
+"""
+import math, os, random, sys
+
 W, H = 1080, 1920
-INK = "#241F1A"
+GOLD, GOLD_HI, GOLD_DIM = "#D4AF37", "#F3DE9B", "#8A6F22"
+TILE = 270                      # Kachelmass des Musters (nahtloser Drift)
+random.seed(19)
 
-P = dict(sky="#7FC4D6", sky2="#8ACBDB", night="#141C32", night2="#090E1E",
-  cream="#F2EAD0", sun="#F6E7B4", g_l="#9CB87A", g_m="#6E8F4E", g_d="#445C34",
-  g_xd="#2A3820", ochre="#E0A94F", tan="#CE9A52", brown="#96663A", brown_d="#6B4526",
-  brown_xd="#48301C", teal="#4E8C94")
+def svg(w, h, body, bg=None):
+    r = f'<rect width="{w}" height="{h}" fill="{bg}"/>' if bg else ""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
+            f'viewBox="0 0 {w} {h}">{r}{body}</svg>')
 
-def head(bg=None):
-    s=f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
-    return s+(f'<rect width="{W}" height="{H}" fill="{bg}"/>' if bg else "")
+# ---------- islamische Geometrie ----------
+def star8(cx, cy, R, ri):
+    """Achtzackiger Stern (Khatim) als Polygon mit wechselndem Radius."""
+    pts = []
+    for k in range(16):
+        a = math.pi * k / 8 - math.pi / 2
+        r = R if k % 2 == 0 else ri
+        pts.append(f"{cx+math.cos(a)*r:.1f},{cy+math.sin(a)*r:.1f}")
+    return " ".join(pts)
 
-def band(y, fill, amp=16, seg=5, ink=0, inkw=5):
-    """Farbflaeche mit handgezeichnet welliger Oberkante, optional mit Tuschelinie."""
-    x0,x1=-60,W+60; step=(x1-x0)/seg
-    pts=[(x0, y+random.uniform(-amp,amp))]
-    d=f"M{pts[0][0]} {pts[0][1]:.0f}"
-    for i in range(1,seg+1):
-        x=x0+step*i; cy=y+random.uniform(-amp*1.7,amp*1.7); ny=y+random.uniform(-amp,amp)
-        d+=f" Q{x-step/2:.0f} {cy:.0f} {x:.0f} {ny:.0f}"
-    top=d
-    o=f'<path d="{d} L{x1} {H+60} L{x0} {H+60} Z" fill="{fill}"/>'
-    if ink: o+=f'<path d="{top}" fill="none" stroke="{INK}" stroke-width="{inkw}" opacity="{ink}" stroke-linecap="round"/>'
-    return o
+def octagon(cx, cy, r):
+    return " ".join(f"{cx+math.cos(math.pi*k/4+math.pi/8)*r:.1f},"
+                    f"{cy+math.sin(math.pi*k/4+math.pi/8)*r:.1f}" for k in range(8))
 
-def stars(n, ymax):
-    o=""
+def pattern_tile():
+    """Ein Kachelmotiv: Stern, Achteck und verbindende Linien."""
+    c = TILE / 2
+    b = (f'<polygon points="{star8(c,c,TILE*0.34,TILE*0.145)}" fill="none" '
+         f'stroke="{GOLD}" stroke-width="2.4" stroke-linejoin="round"/>'
+         f'<polygon points="{octagon(c,c,TILE*0.185)}" fill="none" '
+         f'stroke="{GOLD}" stroke-width="1.8"/>')
+    # Sterne auf den Kachelecken, damit das Motiv ueber die Kante weiterlaeuft
+    for ox, oy in ((0,0),(TILE,0),(0,TILE),(TILE,TILE)):
+        b += (f'<polygon points="{star8(ox,oy,TILE*0.2,TILE*0.085)}" fill="none" '
+              f'stroke="{GOLD}" stroke-width="1.8" stroke-linejoin="round"/>')
+    for x1,y1,x2,y2 in ((c,0,c,TILE*0.16),(c,TILE,c,TILE*0.84),
+                        (0,c,TILE*0.16,c),(TILE,c,TILE*0.84,c)):
+        b += f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{GOLD}" stroke-width="1.6"/>'
+    return b
+
+def pattern_sheet():
+    """Musterflaeche, groesser als das Bild - driftet nahtlos."""
+    cols = W // TILE + 2
+    rows = H // TILE + 2
+    body = f'<defs><g id="t">{pattern_tile()}</g></defs>'
+    for r in range(rows):
+        for c in range(cols):
+            body += f'<use href="#t" x="{c*TILE}" y="{r*TILE}"/>'
+    return svg(cols*TILE, rows*TILE, body)
+
+# ---------- Licht, Partikel ----------
+def rays():
+    """Lichtstrahlen-Faecher auf quadratischer Flaeche (wird langsam gedreht)."""
+    S = 2600; c = S/2; b = ""
+    for i in range(26):
+        a = 2*math.pi*i/26
+        w = random.uniform(16, 54)
+        b += (f'<path d="M{c} {c} L{c+math.cos(a-0.012)*c*1.4:.0f} {c+math.sin(a-0.012)*c*1.4:.0f} '
+              f'L{c+math.cos(a+0.012)*c*1.4:.0f} {c+math.sin(a+0.012)*c*1.4:.0f} Z" '
+              f'fill="{GOLD_HI}" opacity="{random.uniform(.05,.16):.3f}" '
+              f'stroke="{GOLD_HI}" stroke-width="{w:.0f}" stroke-opacity="{random.uniform(.03,.09):.3f}"/>')
+    return svg(S, S, b)
+
+def motes(n, rmin, rmax, h=H):
+    b = ""
     for _ in range(n):
-        x,y=random.uniform(0,W),random.uniform(0,ymax)
-        r=random.uniform(1.4,3.0) if random.random()>0.12 else random.uniform(3.4,5.4)
-        o+=f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r:.1f}" fill="#FFFFFF" opacity="{random.uniform(.35,1):.2f}"/>'
-    return o
+        x, y = random.uniform(0, W), random.uniform(0, h)
+        r = random.uniform(rmin, rmax)
+        col = GOLD_HI if random.random() > .35 else GOLD
+        b += (f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r:.1f}" fill="{col}" '
+              f'opacity="{random.uniform(.25,.95):.2f}"/>')
+    return svg(W, h, b)
 
-def rays(cx,cy,r,n,col,ln,w,op):
-    o=""
-    for i in range(n):
-        a=2*math.pi*i/n+0.15
-        o+=(f'<line x1="{cx+math.cos(a)*r:.0f}" y1="{cy+math.sin(a)*r:.0f}"'
-            f' x2="{cx+math.cos(a)*(r+ln*random.uniform(.7,1.15)):.0f}" y2="{cy+math.sin(a)*(r+ln*random.uniform(.7,1.15)):.0f}"'
-            f' stroke="{col}" stroke-width="{w}" opacity="{op}" stroke-linecap="round"/>')
-    return o
+def starfield():
+    b = ""
+    for _ in range(230):
+        x, y = random.uniform(0, W), random.uniform(0, H)
+        r = random.uniform(1.2, 2.8) if random.random() > .13 else random.uniform(3.2, 5.0)
+        b += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r:.1f}" fill="#FFF8E0" opacity="{random.uniform(.3,1):.2f}"/>'
+    return svg(W, H, b)
 
-def sun(cx,cy,r,col="#F6E7B4"):
-    return (f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{col}"/>'
-            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{INK}" stroke-width="6" opacity="0.35"/>')
+# ---------- Grundflaechen je Szene ----------
+def base(c0, c1, gx=540, gy=760, gr=1150):
+    b = (f'<defs><radialGradient id="g" cx="{gx/W:.3f}" cy="{gy/H:.3f}" r="{gr/H:.3f}">'
+         f'<stop offset="0%" stop-color="{c1}"/><stop offset="100%" stop-color="{c0}"/>'
+         f'</radialGradient></defs><rect width="{W}" height="{H}" fill="url(#g)"/>')
+    return svg(W, H, b, c0)
 
-def cloud(x,y,s,col,op=1.0,ink=0.3):
-    return (f'<g transform="translate({x},{y}) scale({s})" opacity="{op}">'
-      f'<path d="M-150 30 Q-168 -14 -118 -22 Q-110 -70 -52 -60 Q-30 -104 30 -86 Q92 -96 104 -46'
-      f' Q156 -40 150 10 Q156 34 118 34 L-118 34 Q-150 34 -150 30 Z" fill="{col}"'
-      f' stroke="{INK}" stroke-width="5" stroke-opacity="{ink}"/></g>')
+BASES = dict(
+  stars =("#05070F","#141E3C"), clay  =("#0B0703","#3A2008"),
+  light =("#04070F","#16284C"), brk   =("#020204","#0A0A12"),
+  iblis =("#010103","#0B0A12"), garden=("#03090A","#0E2A22"),
+  lost  =("#060403","#1A120A"), dawn  =("#0C0603","#5E3208"),
+  stars2=("#04060D","#101936"),
+)
 
-def tree(x,y,s,dark,mid,light,trunk,ink=0.45):
-    return (f'<g transform="translate({x},{y}) scale({s})">'
-      f'<path d="M-15 -60 L-88 -140 M15 -92 L84 -170" stroke="{trunk}" stroke-width="20" fill="none" stroke-linecap="round"/>'
-      f'<rect x="-17" y="-130" width="34" height="310" fill="{trunk}"/>'
-      f'<rect x="-17" y="-130" width="34" height="310" fill="none" stroke="{INK}" stroke-width="5" stroke-opacity="{ink}"/>'
-      f'<ellipse cx="0" cy="-212" rx="182" ry="132" fill="{dark}"/>'
-      f'<ellipse cx="-74" cy="-168" rx="114" ry="86" fill="{mid}"/>'
-      f'<ellipse cx="76" cy="-196" rx="98" ry="74" fill="{mid}"/>'
-      f'<ellipse cx="-18" cy="-262" rx="96" ry="66" fill="{light}"/>'
-      f'<ellipse cx="0" cy="-212" rx="182" ry="132" fill="none" stroke="{INK}" stroke-width="6" stroke-opacity="{ink}"/></g>')
+# ---------- Szenensymbole (geometrisch, gold) ----------
+def sym_clay():
+    b = f'<path d="M-40 1500 Q 300 1420 560 1505 Q 820 1590 1120 1500 L1120 1960 L-40 1960 Z" fill="#180E05"/>'
+    for _ in range(26):
+        x, y = random.uniform(20, 1060), random.uniform(1530, 1900)
+        b += (f'<path d="M{x:.0f} {y:.0f} l{random.uniform(-60,60):.0f} {random.uniform(40,110):.0f} '
+              f'l{random.uniform(-45,45):.0f} {random.uniform(30,80):.0f}" stroke="{GOLD_DIM}" '
+              f'stroke-width="{random.uniform(2,5):.1f}" fill="none" opacity="{random.uniform(.2,.55):.2f}" '
+              f'stroke-linecap="round"/>')
+    return svg(W, H, b)
 
-S={}
-# 1 NACHT
-S["01_night_bg"]=(head(P["night2"])+f'<ellipse cx="540" cy="1500" rx="920" ry="720" fill="{P["night"]}" opacity="0.9"/>'+stars(200,1520)+"</svg>")
-S["01_night_fg"]=(head()+band(1660,"#060A16",18,5)+band(1815,"#02040A",12,4)+"</svg>")
+def sym_rosette():
+    c = 540; b = ""
+    for i, (R, ri, sw, op) in enumerate([(400,170,3.4,.75),(300,128,2.8,.6),(205,88,2.2,.45),(120,52,1.8,.3)]):
+        b += (f'<polygon points="{star8(c,900,R,ri)}" fill="none" stroke="{GOLD_HI}" '
+              f'stroke-width="{sw}" opacity="{op}" stroke-linejoin="round"/>')
+    b += f'<polygon points="{octagon(c,900,250)}" fill="none" stroke="{GOLD}" stroke-width="2" opacity="0.4"/>'
+    b += (f'<circle cx="{c}" cy="900" r="70" fill="#FFF3C8" opacity="0.35"/>'
+          f'<circle cx="{c}" cy="900" r="40" fill="#FFF9E6" opacity="0.92"/>')
+    return svg(W, H, b)
 
-# 2 ERSCHAFFUNG
-S["02_earth_bg"]=(head(P["ochre"])+rays(540,470,215,20,P["sun"],560,28,0.38)+sun(540,470,215)
-  +cloud(200,780,0.8,P["cream"],0.45,0.15)+cloud(900,700,0.65,P["cream"],0.35,0.15)+"</svg>")
-S["02_earth_fg"]=(head()+band(1010,P["tan"],18,5,ink=0.3)+band(1180,P["brown"],16,5,ink=0.3)
-  +band(1400,P["brown_d"],14,4,ink=0.25)+band(1660,P["brown_xd"],12,4,ink=0.2)
-  +"".join(f'<path d="M{random.uniform(40,1040):.0f} {random.uniform(1260,1880):.0f} l{random.uniform(-80,80):.0f} {random.uniform(50,130):.0f} l{random.uniform(-60,60):.0f} {random.uniform(40,100):.0f}" stroke="#2A1A0E" stroke-width="{random.uniform(5,10):.1f}" fill="none" opacity="0.45" stroke-linecap="round"/>' for _ in range(22))
-  +"</svg>")
+def sym_shards():
+    b = ""; x = -120
+    while x < W + 120:
+        w = random.uniform(60, 190); h = random.uniform(520, 1080)
+        b += (f'<path d="M{x:.0f} 1960 L{x+random.uniform(-30,30):.0f} {1960-h:.0f} '
+              f'L{x+w:.0f} {1960-h*random.uniform(.55,.95):.0f} L{x+w*1.25:.0f} 1960 Z" '
+              f'fill="#000000" opacity="{random.uniform(.65,1):.2f}"/>')
+        x += random.uniform(50, 120)
+    return svg(W, H, b)
 
-# 3 WISSEN
-S["03_sky_bg"]=(head(P["sky"])+band(1080,P["sky2"],26,4)+rays(300,330,180,18,P["cream"],700,30,0.34)+sun(300,330,180,P["cream"])+"</svg>")
-S["03_sky_fg"]=(head()+cloud(830,570,1.0,"#FFFFFF",0.9)+cloud(250,890,0.78,"#FFFFFF",0.75)
-  +cloud(760,1150,1.1,"#FFFFFF",0.62)+band(1640,P["g_m"],16,5,ink=0.35)+band(1800,P["g_d"],12,4,ink=0.3)+"</svg>")
+def sym_vine():
+    """Symmetrische Arabeske statt Baum - gespiegelte Ranken mit Sternblueten."""
+    def half(sign):
+        b = (f'<path d="M540 1880 C {540+sign*10} 1700, {540+sign*120} 1620, {540+sign*150} 1480 '
+             f'C {540+sign*176} 1356, {540+sign*96} 1286, {540+sign*110} 1170 '
+             f'C {540+sign*122} 1070, {540+sign*210} 1030, {540+sign*205} 930" '
+             f'stroke="{GOLD}" stroke-width="6" fill="none" opacity="0.7" stroke-linecap="round"/>')
+        for cx, cy, r in ((540+sign*150, 1480, 40), (540+sign*110, 1170, 32), (540+sign*205, 930, 50)):
+            b += (f'<polygon points="{star8(cx,cy,r,r*0.42)}" fill="none" stroke="{GOLD_HI}" '
+                  f'stroke-width="2.6" opacity="0.85" stroke-linejoin="round"/>')
+        for x1, y1, cx, cy, x2, y2 in ((540+sign*60, 1700, 540+sign*210, 1660, 540+sign*250, 1540),
+                                       (540+sign*132, 1330, 540+sign*280, 1300, 540+sign*300, 1190)):
+            b += (f'<path d="M{x1} {y1} Q{cx} {cy} {x2} {y2}" stroke="{GOLD_DIM}" '
+                  f'stroke-width="4" fill="none" opacity="0.55"/>')
+        return b
+    b = (f'<path d="M540 1920 L540 1500" stroke="{GOLD_DIM}" stroke-width="7" opacity="0.5"/>'
+         + half(1) + half(-1)
+         + f'<polygon points="{star8(540,1230,86,36)}" fill="none" stroke="#FFF3C8" '
+           f'stroke-width="3.2" opacity="0.9" stroke-linejoin="round"/>'
+         + f'<circle cx="540" cy="1230" r="20" fill="#FFF3C8" opacity="0.85"/>')
+    return svg(W, H, b)
 
-# 4 IBLIS
-S["04_dark_bg"]=(head("#06060B")+f'<ellipse cx="540" cy="940" rx="780" ry="640" fill="#10101A" opacity="0.8"/>'+"</svg>")
-sh=""
-x=-120
-while x<W+120:
-    w=random.uniform(70,210); h=random.uniform(560,1120); lean=random.uniform(-60,60)
-    sh+=(f'<path d="M{x:.0f} 1960 L{x+lean*0.3:.0f} {1960-h:.0f} Q{x+w/2:.0f} {1960-h-random.uniform(40,160):.0f}'
-         f' {x+w+lean:.0f} {1960-h*random.uniform(.6,1.0):.0f} L{x+w*1.3:.0f} 1960 Z" fill="#000000" opacity="{random.uniform(.6,1):.2f}"/>')
-    x+=random.uniform(55,130)
-S["04_dark_fg"]=(head()+sh+band(1740,"#000000",22,5)+"</svg>")
+def sym_arc():
+    """Aufgehender Lichtbogen fuer die Umkehr."""
+    b = (f'<circle cx="540" cy="1560" r="300" fill="{GOLD_HI}" opacity="0.28"/>'
+         f'<circle cx="540" cy="1560" r="250" fill="{GOLD_HI}" opacity="0.30"/>'
+         f'<circle cx="540" cy="1560" r="205" fill="#FFE9A8" opacity="0.72"/>'
+         f'<circle cx="540" cy="1560" r="205" fill="none" stroke="{GOLD_HI}" stroke-width="3" opacity="0.8"/>'
+         f'<polygon points="{star8(540,1560,150,64)}" fill="none" stroke="#FFF9DF" stroke-width="2.6" opacity="0.55" stroke-linejoin="round"/>')
+    return svg(W, H, b)
 
-# 5 GARTEN
-S["05_garden_bg"]=(head(P["sky"])+sun(820,300,150,P["cream"])+cloud(265,430,0.85,"#FFFFFF",0.85)
-  +cloud(880,670,0.7,"#FFFFFF",0.6)+band(1120,P["g_l"],20,5,ink=0.3)+band(1320,P["g_m"],16,5,ink=0.3)+"</svg>")
-S["05_garden_fg"]=(head()
-  +f'<path d="M-40 1520 Q 300 1430 540 1545 Q 800 1655 1120 1560 L1120 1920 L-40 1920 Z" fill="{P["teal"]}"/>'
-  +band(1620,P["g_d"],12,4,ink=0.3)+tree(250,1570,1.0,P["g_xd"],P["g_d"],P["g_m"],P["brown_d"])
-  +tree(890,1630,0.78,P["g_xd"],P["g_d"],P["g_m"],P["brown_d"])+band(1850,P["g_xd"],10,4,ink=0.25)+"</svg>")
+def scrim():
+    """Weicher Abdunkler im Textband - haelt die Untertitel auch auf
+    hellen Szenen lesbar, ohne die Illustration zuzudecken."""
+    b = ('<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1">'
+         '<stop offset="0%" stop-color="#000" stop-opacity="0"/>'
+         '<stop offset="30%" stop-color="#000" stop-opacity="0.26"/>'
+         '<stop offset="50%" stop-color="#000" stop-opacity="0.38"/>'
+         '<stop offset="70%" stop-color="#000" stop-opacity="0.26"/>'
+         '<stop offset="100%" stop-color="#000" stop-opacity="0"/>'
+         '</linearGradient></defs>'
+         f'<rect y="690" width="{W}" height="620" fill="url(#s)"/>')
+    return svg(W, H, b)
 
-# 6 DER BAUM
-S["06_tree_bg"]=(head(P["sky"])+band(980,P["sky2"],28,4)+cloud(235,570,0.82,"#FFFFFF",0.7)
-  +cloud(900,780,0.68,"#FFFFFF",0.55)+band(1360,P["g_l"],18,5,ink=0.3)+"</svg>")
-S["06_tree_fg"]=(head()+tree(540,1570,1.45,P["g_xd"],P["g_d"],P["g_m"],P["brown_d"])
-  +band(1680,P["g_d"],12,4,ink=0.3)+band(1850,P["g_xd"],10,4,ink=0.25)+"</svg>")
+def main():
+    out = sys.argv[1] if len(sys.argv) > 1 else "."
+    os.makedirs(out, exist_ok=True)
+    files = {"pattern": pattern_sheet(), "rays": rays(),
+             "motes_a": motes(110, 2.0, 5.0), "motes_b": motes(60, 4.0, 9.0),
+             "stars": starfield(),
+             "sym_clay": sym_clay(), "sym_rosette": sym_rosette(),
+             "sym_shards": sym_shards(), "sym_vine": sym_vine(), "sym_arc": sym_arc(),
+             "scrim": scrim()}
+    for k, (c0, c1) in BASES.items():
+        files[f"base_{k}"] = base(c0, c1)
+    for k, v in files.items():
+        open(os.path.join(out, k + ".svg"), "w").write(v)
+    print(len(files), "SVG-Ebenen")
 
-# 7 MORGEN - weiche Baender mit welligen Kanten
-dawn=[("#1B1026",0),("#2E1830",190),("#4C2230",380),("#75332C",560),("#A24C2A",730),
-      ("#C96A28",890),("#E08F2E",1040),("#EFB445",1180)]
-sky="".join(f'<rect width="{W}" height="{H}" fill="{dawn[0][0]}"/>')
-for c,y in dawn[1:]:
-    sky+=band(y,c,22,4)
-S["07_dawn_bg"]=(head("#1B1026")+sky+rays(540,1310,190,22,"#F8EFC4",620,26,0.26)+sun(540,1310,190,"#F8EFC4")+"</svg>")
-S["07_dawn_fg"]=(head()+band(1380,"#6B3A2A",16,5,ink=0.3)+band(1580,"#40221A",14,5,ink=0.25)
-  +band(1800,"#1C0F0E",10,4,ink=0.2)+"</svg>")
-
-
-# Staub- / Lichtpartikel als eigene Ebene (wird im Video langsam gescrollt)
-_d=f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
-for _ in range(90):
-    _d+=(f'<circle cx="{random.uniform(0,W):.0f}" cy="{random.uniform(0,H):.0f}"'
-         f' r="{random.uniform(2,6.5):.1f}" fill="#FFF3D0" opacity="{random.uniform(.15,.65):.2f}"/>')
-S["dust"]=_d+"</svg>"
-
-OUT = sys.argv[1] if len(sys.argv)>1 else "."
-os.makedirs(OUT, exist_ok=True)
-for k,v in S.items(): open(os.path.join(OUT,f"{k}.svg"),"w").write(v)
-print(len(S),"Dateien")
+if __name__ == "__main__":
+    main()

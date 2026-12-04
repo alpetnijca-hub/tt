@@ -1,0 +1,52 @@
+{
+  "title": "Adam (as) – Die erste Umkehr",
+  "voice": {
+    "fish": { "model": "s2.1-pro-free", "reference_id": null,
+              "note": "reference_id = deine Stimm-ID aus Fish Audio. null -> piper wird benutzt." },
+    "piper": { "model": "de_thorsten.onnx" }
+  },
+  "emotions": {
+    "calm":     { "length_scale": 1.12, "volume": 0.95 },
+    "serious":  { "length_scale": 1.05, "volume": 1.0  },
+    "awe":      { "length_scale": 1.16, "volume": 0.92 },
+    "emphasis": { "length_scale": 0.98, "volume": 1.0  }
+  },
+  "lines": [
+    {"s":"stars",  "e":"calm",     "t":"[calm] Bevor der erste Mensch existierte,", "gap":0.15, "gold":[]},
+    {"s":"stars",  "e":"awe",      "t":"wurde im Himmel über ihn gesprochen.", "gap":0.65, "gold":["Himmel"]},
+
+    {"s":"clay",   "e":"serious",  "t":"[serious] Allah kündigte den Engeln an:", "gap":0.18, "gold":[]},
+    {"s":"clay",   "e":"serious",  "t":"Er werde auf der Erde", "gap":0.05, "gold":[]},
+    {"s":"clay",   "e":"emphasis", "t":"einen Statthalter einsetzen.", "gap":0.5, "gold":["Statthalter"]},
+    {"s":"clay",   "e":"calm",     "t":"[short pause] Dann formte Er Adam aus Lehm", "gap":0.1, "gold":["Lehm"]},
+    {"s":"clay",   "e":"awe",      "t":"und gab ihm Leben.", "gap":0.65, "gold":["Leben"]},
+
+    {"s":"light",  "e":"awe",      "t":"[awe] Er lehrte ihn die Namen aller Dinge.", "gap":0.32, "gold":["Namen"]},
+    {"s":"light",  "e":"serious",  "t":"Die Engel kannten sie nicht.", "gap":0.42, "gold":[]},
+    {"s":"light",  "e":"serious",  "t":"Und Er befahl ihnen,", "gap":0.05, "gold":[]},
+    {"s":"light",  "e":"emphasis", "t":"sich vor Adam niederzuwerfen.", "gap":0.55, "gold":[]},
+
+    {"s":"break",  "e":"emphasis", "t":"[emphasis] Alle gehorchten.", "gap":0.5, "gold":[]},
+    {"s":"iblis",  "e":"emphasis", "t":"[short pause] Nur einer nicht.", "gap":0.75, "gold":["Nur einer nicht."]},
+
+    {"s":"iblis",  "e":"serious",  "t":"[serious] Iblis sagte: Ich bin besser als er.", "gap":0.42, "gold":["besser"]},
+    {"s":"iblis",  "e":"serious",  "t":"Sein Stolz wurde sein Untergang.", "gap":0.45, "gold":["Stolz","Untergang"]},
+    {"s":"iblis",  "e":"serious",  "t":"Verstoßen bat er um Zeit,", "gap":0.05, "gold":[]},
+    {"s":"iblis",  "e":"serious",  "t":"die Kinder Adams zu verführen.", "gap":0.62, "gold":[]},
+
+    {"s":"garden", "e":"calm",     "t":"[calm] Im Paradies war alles erlaubt.", "gap":0.28, "gold":["Paradies"]},
+    {"s":"garden", "e":"emphasis", "t":"Nur ein Baum nicht.", "gap":0.5, "gold":["ein Baum"]},
+    {"s":"garden", "e":"serious",  "t":"Iblis flüsterte, bis sie davon aßen.", "gap":0.42, "gold":[]},
+    {"s":"lost",   "e":"serious",  "t":"[short pause] Danach war das Paradies verloren.", "gap":0.68, "gold":["verloren"]},
+
+    {"s":"dawn",   "e":"awe",      "t":"[awe] Doch Adam senkte den Kopf:", "gap":0.28, "gold":[]},
+    {"s":"dawn",   "e":"calm",     "t":"Unser Herr, wir haben uns", "gap":0.05, "gold":[]},
+    {"s":"dawn",   "e":"calm",     "t":"selbst Unrecht getan, vergib uns.", "gap":0.45, "gold":[]},
+    {"s":"dawn",   "e":"awe",      "t":"[emphasis] Und Allah nahm seine Reue an.", "gap":0.78, "gold":["Reue"]},
+
+    {"s":"stars2", "e":"emphasis", "t":"[emphasis] Beide fielen.", "gap":0.38, "gold":[]},
+    {"s":"stars2", "e":"emphasis", "t":"Einer blieb stolz.", "gap":0.32, "gold":["stolz"]},
+    {"s":"stars2", "e":"emphasis", "t":"Einer kehrte um.", "gap":0.38, "gold":["kehrte um"]},
+    {"s":"stars2", "e":"emphasis", "t":"Und nur einer war verloren.", "gap":1.1, "gold":["verloren"]}
+  ]
+}

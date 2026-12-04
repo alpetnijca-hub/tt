@@ -1,0 +1,9 @@
+# Stimmmodell (63 MB) - wird mit render/get-voice.sh geladen
+render/*.onnx
+render/*.onnx.json
+
+# Zugangsdaten
+.env
+
+# Zwischenstaende
+*.wav

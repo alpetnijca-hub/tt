@@ -58,40 +58,63 @@ geteilt wird.
 - `skripte/_vorlage.md` – Vorlage für neue Videos
 - `skripte/01-adam-as.md` – Adam عليه السلام
 
-## Video rendern
+## Pipeline
 
-Der Look ist Flat-Vector-Illustration: Landschaft, Licht und Form, bewusst
-ohne jede Figur. Die Szenen entstehen als SVG, werden von Chromium gerastert
-und dann animiert – Parallax zwischen Vorder- und Hintergrundebene, langsamer
-Zoom, Staubpartikel, Filmkorn. Damit ist die Respekt-Regel technisch erzwungen:
-es existiert kein Bildmaterial, das einen Propheten, Engel oder Iblis
-darstellen könnte.
+Ein Lauf erzeugt Stimme, Bild, Untertitel und Ton:
 
 ```bash
-render/build.sh 01-adam-as     # → export/01-adam-as.mp4
+render/get-voice.sh                                      # einmalig, 63 MB
+render/build.sh script/adam.json prophet_adam_tiktok.mp4
 ```
 
-Braucht ffmpeg mit `libass`, `libharfbuzz` und `libfribidi` (letzteres für
-korrekt verbundene, rechts-nach-links gesetzte arabische Schrift), dazu
-python3 und Chromium. Chromium wird automatisch gesucht; sonst `CHROME=/pfad`
-setzen.
+Braucht ffmpeg (mit `libass`), python3, Chromium und `piper`
+(`pip install piper-tts`). Chromium wird gesucht, sonst `CHROME=/pfad` setzen.
 
-- `render/scenes.py` – zeichnet alle Szenen als SVG-Ebenen (bg/fg) plus Staub
-- `render/anim.sh` – animiert eine Szene
-- `render/build.sh` – Szenenfolge, Dauern, Endmontage
-- `render/scrim.svg` – weicher Abdunkler im Textband, damit Text auf hellen
-  Szenen lesbar bleibt
-- `render/<name>.ass` – Texte, Timings, Typografie
-- `export/<name>.mp4` – Ergebnis, 1080×1920, 30 fps, stumm
+| Datei | Aufgabe |
+|---|---|
+| `script/adam.json` | Sprechtext, Emotions-Tags, Gold-Keywords, Szenenzuordnung |
+| `render/tts.py` | Stimme je Zeile, schreibt das Timing-Manifest |
+| `render/scenes.py` | zeichnet alle Bildebenen als SVG |
+| `render/anim.py` | animiert eine Szene |
+| `render/subs.py` | animierte Untertitel aus dem Manifest |
+| `render/sound.py` | Ambient und Effekte, Mischung mit der Stimme |
+| `render/build.sh` | Gesamtlauf |
 
-**Die Tonspur ist bewusst leer.** Dein Voiceover und der Sound kommen in
-CapCut dazu. Die Szenengrenzen liegen exakt auf den Timings im Skript,
-damit der gesprochene Text ohne Nachjustieren passt.
+### Stimme
 
-### Neue Szenen bauen
+Standard ist das lokale neuronale Modell **piper / Thorsten (de)**. Für
+Fish Audio zwei Dinge setzen:
 
-In `scenes.py` gibt es Bausteine: `band()` für Hügel und Flächen mit
-handgezeichnet welliger Kante, `tree()`, `cloud()`, `sun()`, `rays()`,
-`stars()`. Alle zeichnen mit Tuschekontur im Stil der Serie. Eine neue Szene
-ist ein Eintrag in `S` mit `_bg`- und `_fg`-Ebene; die Reihenfolge und die
-Dauern stehen in `build.sh` und müssen in der Summe zur `.ass`-Datei passen.
+1. `FISH_API_KEY` in `.env` (Vorlage: `.env.example`)
+2. `voice.fish.reference_id` in `script/adam.json` auf deine Stimm-ID
+
+Liegt beides vor, nimmt `tts.py` automatisch Fish Audio und reicht die
+Emotions-Tags (`[calm]`, `[serious]`, `[awe]`, `[emphasis]`,
+`[short pause]`) im Text mit durch. Bei piper werden die Tags entfernt und
+als Sprechtempo abgebildet. Für die Untertitel sind sie immer entfernt.
+
+### Timing
+
+Jede Sprechzeile wird einzeln synthetisiert. Dadurch ist ihre Dauer exakt
+bekannt, und Untertitel, Szenenwechsel und Soundeffekte sitzen auf der
+Stimme statt auf einer Schätzung. Die Videolänge ergibt sich aus der
+Summe – aktuell 61,9 s.
+
+### Gestaltung
+
+Tiefdunkler Grund, goldene Geometrie und Licht. Die Ebenen: achtzackige
+Sternkachel (driftet nahtlos), rotierende Lichtstrahlen, aufsteigende
+Goldpartikel, pro Szene ein geometrisches Symbol (Erde, Rosette, Scherben,
+Arabeske, Lichtbogen), dazu Korn und Vignette.
+
+Es kommt bewusst **keine Figur** vor. `scenes.py` zeichnet ausschließlich
+Muster, Licht, Erde und Sterne – es gibt also gar kein Bildmaterial, das
+einen Propheten, einen Engel oder Iblis darstellen könnte. Die Regel ist
+durch die Pipeline erzwungen und nicht nur eine Absicht.
+
+### Ton
+
+Alle Effekte werden synthetisiert, kein fremdes Material: tiefe Fläche,
+dunkle Fläche für die Iblis-Szene, Einschlag am Bruch, Luftzug an den
+Szenenwechseln, Glocke bei der Umkehr, Schimmern in den Lichtszenen.
+Endpegel −14 LUFS, also auf TikTok-Normalisierung.
