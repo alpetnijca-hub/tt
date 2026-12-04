@@ -60,23 +60,38 @@ geteilt wird.
 
 ## Video rendern
 
-Das fertige Video entsteht ohne Footage – Hintergründe werden prozedural
-erzeugt (Farbverläufe, Korn, Vignette, langsamer Zoom), Text über libass
-eingebrannt. Damit ist die Regel „keine Abbildungen" technisch garantiert:
-es gibt kein Bildmaterial, das jemanden darstellen könnte.
+Der Look ist Flat-Vector-Illustration: Landschaft, Licht und Form, bewusst
+ohne jede Figur. Die Szenen entstehen als SVG, werden von Chromium gerastert
+und dann animiert – Parallax zwischen Vorder- und Hintergrundebene, langsamer
+Zoom, Staubpartikel, Filmkorn. Damit ist die Respekt-Regel technisch erzwungen:
+es existiert kein Bildmaterial, das einen Propheten, Engel oder Iblis
+darstellen könnte.
 
 ```bash
 render/build.sh 01-adam-as     # → export/01-adam-as.mp4
 ```
 
-Braucht ffmpeg mit `libass`, `libharfbuzz` und `libfribidi` – letzteres für
-korrekt verbundene, rechts-nach-links gesetzte arabische Schrift.
+Braucht ffmpeg mit `libass`, `libharfbuzz` und `libfribidi` (letzteres für
+korrekt verbundene, rechts-nach-links gesetzte arabische Schrift), dazu
+python3 und Chromium. Chromium wird automatisch gesucht; sonst `CHROME=/pfad`
+setzen.
 
+- `render/scenes.py` – zeichnet alle Szenen als SVG-Ebenen (bg/fg) plus Staub
+- `render/anim.sh` – animiert eine Szene
+- `render/build.sh` – Szenenfolge, Dauern, Endmontage
+- `render/scrim.svg` – weicher Abdunkler im Textband, damit Text auf hellen
+  Szenen lesbar bleibt
 - `render/<name>.ass` – Texte, Timings, Typografie
-- `render/build.sh` – Szenenfolge, Farben, Dauern
-- `render/bg.sh` – ein einzelnes Hintergrund-Segment
 - `export/<name>.mp4` – Ergebnis, 1080×1920, 30 fps, stumm
 
 **Die Tonspur ist bewusst leer.** Dein Voiceover und der Sound kommen in
 CapCut dazu. Die Szenengrenzen liegen exakt auf den Timings im Skript,
 damit der gesprochene Text ohne Nachjustieren passt.
+
+### Neue Szenen bauen
+
+In `scenes.py` gibt es Bausteine: `band()` für Hügel und Flächen mit
+handgezeichnet welliger Kante, `tree()`, `cloud()`, `sun()`, `rays()`,
+`stars()`. Alle zeichnen mit Tuschekontur im Stil der Serie. Eine neue Szene
+ist ein Eintrag in `S` mit `_bg`- und `_fg`-Ebene; die Reihenfolge und die
+Dauern stehen in `build.sh` und müssen in der Summe zur `.ass`-Datei passen.

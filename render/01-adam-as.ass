@@ -8,11 +8,11 @@ YCbCr Matrix: TV.709
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Haupt,DejaVu Sans,62,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,1,0,1,2,2,5,90,90,0,1
-Style: Gross,DejaVu Sans,88,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,2,2,5,90,90,0,1
-Style: Klein,DejaVu Sans,38,&H009A9A9A,&H009A9A9A,&H00000000,&H00000000,0,0,0,0,100,100,3,0,1,2,1,5,90,90,0,1
-Style: Ar,FreeSerif,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,5,90,90,0,1
-Style: ArKlein,FreeSerif,56,&H00E8E8E8,&H00E8E8E8,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,5,90,90,0,1
+Style: Haupt,DejaVu Sans,62,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,1,0,1,6,3,5,90,90,0,1
+Style: Gross,DejaVu Sans,88,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,6,3,5,90,90,0,1
+Style: Klein,DejaVu Sans,38,&H00E0E0E0,&H00E0E0E0,&H00000000,&H00000000,0,0,0,0,100,100,3,0,1,5,2,5,90,90,0,1
+Style: Ar,FreeSerif,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,6,3,5,90,90,0,1
+Style: ArKlein,FreeSerif,56,&H00E8E8E8,&H00E8E8E8,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,5,3,5,90,90,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
