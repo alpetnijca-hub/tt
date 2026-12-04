@@ -1,0 +1,49 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+YCbCr Matrix: TV.709
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Haupt,DejaVu Sans,62,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,1,0,1,2,2,5,90,90,0,1
+Style: Gross,DejaVu Sans,88,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,2,2,5,90,90,0,1
+Style: Klein,DejaVu Sans,38,&H009A9A9A,&H009A9A9A,&H00000000,&H00000000,0,0,0,0,100,100,3,0,1,2,1,5,90,90,0,1
+Style: Ar,FreeSerif,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,5,90,90,0,1
+Style: ArKlein,FreeSerif,56,&H00E8E8E8,&H00E8E8E8,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,5,90,90,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+; ---------- HOOK 0:00-0:05 ----------
+Dialogue: 0,0:00:00.40,0:00:04.80,Klein,,0,0,0,,{\fad(500,400)\pos(540,700)}DIE GESCHICHTE VON
+Dialogue: 0,0:00:00.70,0:00:04.80,Gross,,0,0,0,,{\fad(600,400)\pos(540,820)}ADAM
+Dialogue: 0,0:00:01.20,0:00:04.80,ArKlein,,0,0,0,,{\fad(700,400)\pos(540,950)}عليه السلام
+; ---------- ERSCHAFFUNG 0:05-0:15 ----------
+Dialogue: 0,0:00:05.60,0:00:14.60,Haupt,,0,0,0,,{\fad(600,500)\pos(540,800)}»Ich werde auf der Erde\Neinen Statthalter einsetzen«
+Dialogue: 0,0:00:06.20,0:00:14.60,Klein,,0,0,0,,{\fad(700,500)\pos(540,990)}SURE 2:30
+; ---------- WISSEN 0:15-0:24.7 ----------
+Dialogue: 0,0:00:16.00,0:00:22.60,Haupt,,0,0,0,,{\fad(600,450)\pos(540,800)}»Werft euch nieder\Nvor Adam«
+Dialogue: 0,0:00:16.60,0:00:22.60,Klein,,0,0,0,,{\fad(700,450)\pos(540,975)}SURE 2:34
+Dialogue: 0,0:00:23.00,0:00:24.60,Haupt,,0,0,0,,{\fad(300,200)\pos(540,850)}Alle gehorchten.
+; ---------- BRUCH 0:24.7-0:26 ----------
+Dialogue: 0,0:00:24.75,0:00:26.00,Gross,,0,0,0,,{\fad(150,250)\pos(540,850)}Nur einer nicht.
+; ---------- IBLIS 0:26-0:37 ----------
+Dialogue: 0,0:00:26.80,0:00:32.80,Haupt,,0,0,0,,{\fad(600,450)\pos(540,810)}»Ich bin besser als er«
+Dialogue: 0,0:00:27.40,0:00:32.80,Klein,,0,0,0,,{\fad(700,450)\pos(540,935)}SURE 7:12
+Dialogue: 0,0:00:33.40,0:00:36.80,Haupt,,0,0,0,,{\fad(500,400)\pos(540,830)}Sein Stolz wurde\Nsein Untergang.
+; ---------- BAUM 0:37-0:48 ----------
+Dialogue: 0,0:00:37.60,0:00:43.40,Haupt,,0,0,0,,{\fad(600,450)\pos(540,810)}Ein einziger Baum\Nwar verboten.
+Dialogue: 0,0:00:38.20,0:00:43.40,Klein,,0,0,0,,{\fad(700,450)\pos(540,975)}SURE 7:19
+Dialogue: 0,0:00:44.00,0:00:47.70,Haupt,,0,0,0,,{\fad(500,400)\pos(540,830)}Sie verloren\Nihr Zuhause.
+; ---------- UMKEHR 0:48-0:58 ----------
+Dialogue: 0,0:00:48.60,0:00:53.40,Ar,,0,0,0,,{\fad(700,450)\pos(540,800)}رَبَّنَا ظَلَمْنَا أَنفُسَنَا
+Dialogue: 0,0:00:49.20,0:00:53.40,Klein,,0,0,0,,{\fad(800,450)\pos(540,940)}SURE 7:23
+Dialogue: 0,0:00:54.00,0:00:57.70,Haupt,,0,0,0,,{\fad(600,400)\pos(540,820)}»Unser Herr, wir haben uns\Nselbst Unrecht getan«
+; ---------- PUNCHLINE 0:58-1:05 ----------
+Dialogue: 0,0:00:58.20,0:00:59.40,Haupt,,0,0,0,,{\fad(250,150)\pos(540,850)}Beide fielen.
+Dialogue: 0,0:00:59.50,0:01:00.80,Haupt,,0,0,0,,{\fad(250,150)\pos(540,850)}Einer blieb stolz.
+Dialogue: 0,0:01:00.90,0:01:02.30,Haupt,,0,0,0,,{\fad(250,150)\pos(540,850)}Einer kehrte um.
+Dialogue: 0,0:01:02.40,0:01:03.60,Gross,,0,0,0,,{\fad(250,200)\pos(540,850)}Nur einer war verloren.
+Dialogue: 0,0:01:03.70,0:01:05.00,Haupt,,0,0,0,,{\fad(400,450)\pos(540,840)\fs46\b0}TEIL 1\NDie Geschichte jedes Propheten

@@ -57,3 +57,26 @@ geteilt wird.
 
 - `skripte/_vorlage.md` – Vorlage für neue Videos
 - `skripte/01-adam-as.md` – Adam عليه السلام
+
+## Video rendern
+
+Das fertige Video entsteht ohne Footage – Hintergründe werden prozedural
+erzeugt (Farbverläufe, Korn, Vignette, langsamer Zoom), Text über libass
+eingebrannt. Damit ist die Regel „keine Abbildungen" technisch garantiert:
+es gibt kein Bildmaterial, das jemanden darstellen könnte.
+
+```bash
+render/build.sh 01-adam-as     # → export/01-adam-as.mp4
+```
+
+Braucht ffmpeg mit `libass`, `libharfbuzz` und `libfribidi` – letzteres für
+korrekt verbundene, rechts-nach-links gesetzte arabische Schrift.
+
+- `render/<name>.ass` – Texte, Timings, Typografie
+- `render/build.sh` – Szenenfolge, Farben, Dauern
+- `render/bg.sh` – ein einzelnes Hintergrund-Segment
+- `export/<name>.mp4` – Ergebnis, 1080×1920, 30 fps, stumm
+
+**Die Tonspur ist bewusst leer.** Dein Voiceover und der Sound kommen in
+CapCut dazu. Die Szenengrenzen liegen exakt auf den Timings im Skript,
+damit der gesprochene Text ohne Nachjustieren passt.
